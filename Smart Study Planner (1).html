@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smart Study Planner</title>
+<meta name="claude:search" content="Smart Study Planner is a student productivity app. Students create an account, plan study sessions, track assignments and exams, use a calendar and a focus timer, and see weekly progress charts. Soft purple and blue dashboard, like a school planner or to-do app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f3ff;--card:#fff;--ink:#1e1b3a;--mut:#6a6790;--p:#6c4de6;--pb:#6c4de6;--p2:#3b82f6;--soft:#ece9ff;--line:#e4e1f8;--ok:#1f9d6b;--bad:#d64561;--warn:#c9780f;--r:16px;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141228;--card:#1e1b3b;--ink:#ecebff;--mut:#a6a3cc;--p:#a28fff;--soft:#2b2756;--line:#2f2b57;--ok:#3ecf9a;--bad:#ff7a93;--warn:#f0a73a}}
+:root[data-theme="dark"]{--bg:#141228;--card:#1e1b3b;--ink:#ecebff;--mut:#a6a3cc;--p:#a28fff;--soft:#2b2756;--line:#2f2b57;--ok:#3ecf9a;--bad:#ff7a93;--warn:#f0a73a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:16px/1.5 Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--p2);outline-offset:2px}
+h1{font-size:1.7rem;margin:.2em 0}h2{font-size:1.05rem;margin:0 0 .6em}small,.mut{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}.wide{grid-column:1/-1}
+input:not([type=checkbox]),select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+label{display:block;margin:8px 0;font-weight:700;font-size:.85rem}.tp{display:flex;gap:8px;font-weight:400;font-size:1rem;align-items:center}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--pb)}
+.btn{background:linear-gradient(135deg,var(--pb),var(--p2));color:#fff;border:0;border-radius:12px;padding:10px 16px;font-weight:800;cursor:pointer}
+.ghost{background:var(--soft);color:var(--p);border:0;border-radius:12px;padding:8px 14px;font-weight:700;cursor:pointer}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.err{color:var(--bad);min-height:1.2em;font-size:.9rem;margin:6px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chip{border:0;background:var(--soft);color:var(--p);border-radius:99px;padding:6px 14px;font-weight:700;cursor:pointer}.chip.on{background:var(--pb);color:#fff}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.row:first-child{border-top:0}.rowh{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.rb{flex:1;min-width:0;cursor:pointer}.rb b,.rb small{display:block}.dn .rb b{text-decoration:line-through;color:var(--mut)}
+.tag{font-size:.72rem;font-weight:800;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);padding:2px 8px;border-radius:99px;white-space:nowrap}
+.ic{background:none;border:0;color:var(--mut);cursor:pointer;padding:6px}
+.bar{height:8px;background:var(--soft);border-radius:9px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pb),var(--p2));transition:width .4s}
+.ov{display:flex;gap:16px;align-items:center}.ring{width:84px;height:84px;border-radius:50%;background:conic-gradient(var(--p) calc(var(--v)*1%),var(--soft) 0);display:grid;place-items:center;position:relative;flex:none}.ring::before{content:"";position:absolute;inset:9px;background:var(--card);border-radius:50%}.ring b{position:relative}
+.tm{font-size:3rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;line-height:1.1}.tmm{text-align:center}
+.add{display:flex;gap:8px;margin-top:8px}.q{color:var(--mut);margin:0 0 14px}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cg>small{font-weight:700}
+.day{aspect-ratio:1;border:0;border-radius:12px;background:none;color:var(--ink);cursor:pointer;display:grid;align-content:center;justify-items:center;gap:2px}.day.td{box-shadow:inset 0 0 0 2px var(--p2)}.day.sel{background:var(--pb);color:#fff}
+.dots{display:flex;gap:2px;height:6px}.dots i,.lg i{width:6px;height:6px;border-radius:50%;display:inline-block}.sel .dots i{outline:1px solid #fff}
+.study{background:var(--p)}.activity{background:var(--p2)}.task{background:var(--warn)}.exam{background:var(--bad)}
+.bars{display:flex;gap:8px;align-items:end;height:130px}.bars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;text-align:center}.bars i{display:block;background:linear-gradient(var(--p2),var(--pb));border-radius:6px 6px 0 0;min-height:2px}
+.av{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--pb),var(--p2));color:#fff;display:grid;place-items:center;font-weight:800;font-size:1.4rem}
+dialog{border:0;border-radius:20px;padding:20px;width:min(460px,94vw);background:var(--card);color:var(--ink);max-height:92vh}dialog::backdrop{background:#1e1b3a99}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;z-index:20;width:min(420px,92vw)}
+.toast{background:#2a2552;color:#fff;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;gap:10px;animation:up .25s}.toast button{background:none;border:0;color:#cfc6ff;font-weight:800;cursor:pointer}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+#auth{min-height:100vh;display:grid}.hero{background:linear-gradient(150deg,#5b3fd8,#3b82f6);color:#fff;padding:48px 28px;display:flex;flex-direction:column;justify-content:center}
+.hero h1{font-size:clamp(2.2rem,7vw,3.6rem);line-height:1.05}.hero p{max-width:34ch;font-size:1.1rem}.af{margin:auto;width:min(420px,92%);padding:24px 0}
+main{max-width:980px;margin:0 auto;padding:18px 16px 96px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;background:none;border:0;padding:8px 0;color:var(--mut);display:grid;justify-items:center;font-size:.72rem;font-weight:700;cursor:pointer}nav button.on{color:var(--p)}
+nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:800px){#auth{grid-template-columns:1.1fr 1fr}}
+@media(min-width:900px){#app{padding-left:190px}nav{right:auto;top:0;width:190px;flex-direction:column;justify-content:flex-start;gap:4px;padding:20px 10px;border-top:0;border-right:1px solid var(--line)}nav button{grid-auto-flow:column;justify-content:start;gap:12px;font-size:1rem;padding:12px;border-radius:12px}nav button.on{background:var(--soft)}main{padding-bottom:40px}#toasts{bottom:24px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="auth"><div class="hero"><h1>Plan less.<br>Study more.</h1><p>Keep classes, assignments and exams in one place. Smart Study Planner builds study sessions around the time you actually have.</p></div><div class="af"><form id="af" class="card" onsubmit="doAuth(event)" novalidate></form></div></div>
+<div id="app" hidden><main><div id="view"></div></main>
+<nav aria-label="Main">
+<button data-t="home" onclick="go('home')"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Home</button>
+<button data-t="plan" onclick="go('plan')"><svg viewBox="0 0 24 24"><path d="M4 5h7a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-7a2 2 0 00-2 2v12a2 2 0 012-2h7z"/></svg>Study Planner</button>
+<button data-t="cal" onclick="go('cal')"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button>
+<button data-t="tasks" onclick="go('tasks')"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/></svg>Tasks</button>
+<button data-t="prof" onclick="go('prof')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profile</button>
+</nav></div>
+<dialog id="dlg"></dialog><div id="toasts" aria-live="polite"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{toast('Storage is unavailable, so changes will not be saved.')}}};
+const pad=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,today=()=>ymd(new Date());
+const addDays=(s,n)=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()+n);return ymd(d)};
+const diff=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
+const fmtD=s=>new Date(s+'T00:00').toLocaleDateString(undefined,{day:'numeric',month:'short'});
+const tm=s=>{const[h,m]=s.split(':');return+h*60+ +m},hm=n=>pad(Math.floor(n/60)%24)+':'+pad(n%60);
+const PR={High:'var(--bad)',Medium:'var(--warn)',Low:'var(--ok)'},CATS=['College','Study','Assignment','Personal','Break','Exercise','Hobby'];
+const NM={study:'study session',activity:'activity',task:'assignment',exam:'exam'};
+const QUOTES=['Small steps every day add up to big results.','Start with ten minutes. Momentum will do the rest.','Progress counts more than perfection.','Rest is part of the plan, not a break from it.','You do not need to feel ready to begin.','One focused hour beats three distracted ones.','Review a little today so you cram less later.','Finish the next small thing.'];
+let U=null,D=null,tab='home',flt={plan:'study',range:'week',task:'all'},cal={},uid=Date.now(),seen=new Set();
+const users=()=>ls.get('ssp_users',[]),save=()=>ls.set('ssp_d_'+U.email,D);
+const sorted=a=>[...a].sort((x,y)=>(x.date+(x.time||'')).localeCompare(y.date+(y.time||'')));
+const items=(t,fn=()=>1)=>sorted(D.items.filter(i=>i.type==t&&fn(i)));
+const isOver=i=>i.type=='task'&&!i.done&&i.date<today();
+const studied=d=>D.items.filter(i=>i.type=='study'&&i.done&&i.date==d).reduce((a,i)=>a+i.dur,0)+(D.focus[d]||0);
+const prog=e=>e.topics?.length?Math.round(e.topics.filter(t=>t.d).length/e.topics.length*100):0;
+const empty=(m,l,a)=>`<p class="mut">${m}</p><button class="ghost" onclick="${a}">${l}</button>`;
+const chips=(arr,k)=>arr.map(([v,l])=>`<button class="chip ${flt[k]==v?'on':''}" onclick="flt['${k}']='${v}';render()">${l}</button>`).join('');
+function toast(m,act){const t=document.createElement('div');t.className='toast';t.textContent=m;if(act){const b=document.createElement('button');b.textContent=act[0];b.onclick=()=>{act[1]();t.remove()};t.append(b)}$('#toasts').append(t);setTimeout(()=>t.remove(),act?6000:4500)}
+function notify(m){toast(m);try{if(D.set.notify&&window.Notification&&Notification.permission=='granted')new Notification('Smart Study Planner',{body:m})}catch{}}
+const dlg=h=>{const d=$('#dlg');if(h==null){d.close();return}d.innerHTML=h;if(!d.open)d.showModal()};
+
+/* ---------- Authentication ---------- */
+async function hash(p,s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function authForm(m){const f=$('#af'),r=m=='reg';f.dataset.m=m;f.innerHTML=`<div class="chips"><button type="button" class="chip ${r?'':'on'}" onclick="authForm('login')">Log in</button><button type="button" class="chip ${r?'on':''}" onclick="authForm('reg')">Create account</button></div><h2>${r?'Create your student profile':'Welcome back'}</h2>${r?`<label>Full name<input name="nm" autocomplete="name"></label><label>Course or program<input name="course" placeholder="e.g. B.Tech, 3rd year"></label>`:''}<label>Email<input name="email" type="email" autocomplete="email"></label><label>Password<input name="pw" type="password" autocomplete="${r?'new':'current'}-password"></label><p class="err" id="aerr" role="alert"></p><button class="btn" style="width:100%">${r?'Create account':'Log in'}</button>`}
+async function doAuth(e){e.preventDefault();const f=e.target,x=f.elements,r=f.dataset.m=='reg',em=x.email.value.trim().toLowerCase(),pw=x.pw.value,err=$('#aerr'),us=users();err.textContent='';
+ if(!/^\S+@\S+\.\S+$/.test(em))return err.textContent='Enter a valid email address.';
+ if(pw.length<6)return err.textContent='Use a password with at least 6 characters.';
+ try{if(r){const nm=x.nm.value.trim();if(!nm)return err.textContent='Enter your name.';if(us.some(u=>u.email==em))return err.textContent='This email already has an account. Log in instead.';const salt=crypto.randomUUID();us.push({email:em,name:nm,course:x.course.value.trim(),salt,h:await hash(pw,salt)});ls.set('ssp_users',us)}
+ else{const u=us.find(u=>u.email==em);if(!u||u.h!=await hash(pw,u.salt))return err.textContent='Email or password is incorrect.'}
+ start(em)}catch{err.textContent='Sign in is not available in this browser. Open the app over https.'}}
+function start(em){U=users().find(u=>u.email==em);const d0={items:[],focus:{},set:{remind:10,notify:false,goal:2,focus:25,brk:5}},d=ls.get('ssp_d_'+em,d0);D={...d0,...d,set:{...d0.set,...d.set}};ls.set('ssp_s',em);uid=Math.max(Date.now(),...D.items.map(i=>i.id));const n=new Date();cal={y:n.getFullYear(),m:n.getMonth(),sel:today()};tab='home';T.left=null;$('#auth').hidden=true;$('#app').hidden=false;render();startup()}
+function logout(){clearInterval(T.iv);T.iv=null;try{localStorage.removeItem('ssp_s')}catch{}U=D=null;$('#app').hidden=true;$('#auth').hidden=false;authForm('login')}
+
+/* ---------- Focus timer ---------- */
+const T={mode:'focus',left:null,iv:null,end:0},tdur=()=>(T.mode=='focus'?D.set.focus:D.set.brk)*60;
+function tick(){const e=$('#tm');if(!e)return;if(T.left==null)T.left=tdur();e.textContent=pad(Math.floor(T.left/60))+':'+pad(T.left%60);$('#tmm').textContent=T.mode=='focus'?'Focus session':'Break';$('#tgl').textContent=T.iv?'Pause':'Start'}
+function tgl(){if(T.iv){clearInterval(T.iv);T.iv=null}else{T.end=Date.now()+T.left*1000;T.iv=setInterval(()=>{T.left=Math.max(0,Math.round((T.end-Date.now())/1000));if(!T.left)endT();tick()},500)}tick()}
+function endT(){clearInterval(T.iv);T.iv=null;if(T.mode=='focus'){D.focus[today()]=(D.focus[today()]||0)+D.set.focus;save();notify(`Focus session done. Take a ${D.set.brk} minute break.`);T.mode='break'}else{notify('Break over. Ready for another focus session?');T.mode='focus'}T.left=tdur();if(tab=='home')render()}
+function rst(){clearInterval(T.iv);T.iv=null;T.mode='focus';T.left=tdur();tick()}
+
+/* ---------- Views ---------- */
+const V={};
+function render(){const v=$('#view');v.innerHTML=V[tab]();v.style.animation='none';v.offsetHeight;v.style.animation='up .25s';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));tick()}
+const go=t=>{tab=t;render();scrollTo(0,0)};
+const meta=i=>[i.subject||i.cat,i.type=='task'?'Due '+fmtD(i.date):fmtD(i.date)+(i.time?' '+i.time:''),i.dur&&i.dur+' min'].filter(Boolean).join(', ');
+function row(i){return`<div class="row ${i.done?'dn':''}"><input type="checkbox" aria-label="Mark done" ${i.done?'checked':''} onchange="tog(${i.id})"><div class="rb" onclick="openForm('${i.type}',${i.id})"><b>${esc(i.title)}</b><small>${esc(meta(i))}</small>${i.notes?`<small>${esc(i.notes.slice(0,80))}</small>`:''}</div>${i.prio?`<span class="tag" style="--c:${PR[i.prio]}">${i.prio}</span>`:''}${isOver(i)?'<span class="tag" style="--c:var(--bad)">Overdue</span>':''}<button class="ic" aria-label="Delete" onclick="del(${i.id})">✕</button></div>`}
+function exCard(e){const p=prog(e),d=diff(today(),e.date);return`<div class="card" style="margin-bottom:14px"><div class="rowh"><b>${esc(e.title)}</b><span class="tag" style="--c:${d<=3?'var(--bad)':'var(--p)'}">${d<0?'Past':d==0?'Today':d+' days'}</span></div><small>${esc(e.subject||'')} Exam on ${fmtD(e.date)}</small><div class="bar"><i style="width:${p}%"></i></div><small>${p}% prepared</small>${(e.topics||[]).map((t,j)=>`<label class="tp"><input type="checkbox" ${t.d?'checked':''} onchange="tTopic(${e.id},${j})"><span>${esc(t.t)}</span></label>`).join('')}<form class="add" onsubmit="addTopic(event,${e.id})"><input name="t" placeholder="Add a syllabus topic" maxlength="80" required><button class="ghost">Add</button></form><div class="btns"><button class="ghost" onclick="openForm('exam',${e.id})">Edit</button><button class="ghost" onclick="del(${e.id})">Delete</button></div></div>`}
+function tips(){const t=today(),a=[],od=D.items.filter(isOver).length,mins=studied(t),goal=D.set.goal*60,ex=items('exam',e=>diff(t,e.date)>=0&&diff(t,e.date)<=14)[0];
+ if(od)a.push(`You have ${od} overdue task${od>1?'s':''}. Start with the one that takes the least time.`);
+ if(ex&&prog(ex)<60)a.push(`${ex.title} is in ${diff(t,ex.date)} days and you are ${prog(ex)}% prepared. Use Auto-plan to schedule the remaining topics.`);
+ a.push(mins<goal?`${goal-mins} more study minutes reaches today’s goal. Try one focus session.`:'You reached today’s study goal. Take a proper break.');
+ if(!D.items.some(i=>i.type=='study'&&i.date==t))a.push('No study session is planned today. Add one so it has a time slot.');
+ return a.slice(0,3)}
+V.home=()=>{const t=today(),h=new Date().getHours(),all=sorted(D.items.filter(i=>(i.type=='study'||i.type=='activity')&&i.date==t)),tk=D.items.filter(i=>i.type=='task'),pend=tk.filter(i=>!i.done),sd=D.items.filter(i=>i.type=='study'&&i.date==t),pct=sd.length?Math.round(sd.filter(i=>i.done).length/sd.length*100):0,up=sorted(pend.filter(i=>i.date<=addDays(t,7))),ex=items('exam',e=>e.date>=t).slice(0,3);
+ return`<h1>Good ${h<12?'morning':h<18?'afternoon':'evening'}, ${esc(U.name.split(' ')[0])}</h1><p class="q">“${QUOTES[((new Date()-new Date(new Date().getFullYear(),0,0))/864e5|0)%QUOTES.length]}”</p><div class="grid">
+<section class="card"><h2>Today’s productivity</h2><div class="ov"><div class="ring" style="--v:${pct}"><b>${pct}%</b></div><div><p style="margin:0">${studied(t)} of ${D.set.goal*60} study minutes</p><p style="margin:0">${tk.length-pend.length} tasks done, ${pend.length} pending</p></div></div></section>
+<section class="card"><h2>Focus timer</h2><div class="tm" id="tm">25:00</div><p class="tmm mut" id="tmm">Focus session</p><div class="btns" style="justify-content:center"><button class="btn" id="tgl" onclick="tgl()">Start</button><button class="ghost" onclick="rst()">Reset</button></div></section>
+<section class="card wide"><h2>Suggestions for you</h2>${tips().map(x=>`<p style="margin:.3em 0">${esc(x)}</p>`).join('')}</section>
+<section class="card"><h2>Today’s schedule</h2>${all.map(row).join('')||empty('Nothing planned today.','Add a study session',"openForm('study')")}</section>
+<section class="card"><h2>Deadlines this week</h2>${up.map(row).join('')||empty('No deadlines in the next 7 days.','Add an assignment',"openForm('task')")}</section>
+<section class="card wide"><h2>Upcoming exams</h2>${ex.map(e=>`<div class="row"><div class="rb" onclick="go('plan');flt.plan='exam';render()"><b>${esc(e.title)}</b><small>${fmtD(e.date)}, in ${diff(t,e.date)} days</small><div class="bar"><i style="width:${prog(e)}%"></i></div></div><small>${prog(e)}%</small></div>`).join('')||empty('No upcoming exams.','Add an exam',"openForm('exam')")}</section></div>`};
+V.plan=()=>{const k=flt.plan,t=today(),R={today:[t,t],week:[t,addDays(t,6)],month:[t,addDays(t,29)],all:['0000','9999']}[flt.range],list=k=='exam'?items('exam'):items(k,i=>i.date>=R[0]&&i.date<=R[1]);
+ return`<h1>Study planner</h1><div class="chips">${chips([['study','Study sessions'],['activity','Daily activities'],['exam','Exams']],'plan')}</div>${k=='exam'?'':`<div class="chips">${chips([['today','Today'],['week','7 days'],['month','30 days'],['all','All']],'range')}</div>`}<div class="btns"><button class="btn" onclick="openForm('${k}')">Add ${NM[k]}</button>${k=='study'?'<button class="ghost" onclick="openPlan()">Auto-plan for an exam</button>':''}</div>${k=='exam'?list.map(exCard).join('')||empty('No exams yet. Add one, then list its syllabus topics.','Add an exam',"openForm('exam')"):`<div class="card">${list.map(row).join('')||empty('Nothing here for this period.','Add one',`openForm('${k}')`)}</div>`}`};
+V.cal=()=>{const{y,m,sel}=cal,st=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),day=sorted(D.items.filter(i=>i.date==sel));let c='';for(let i=0;i<st;i++)c+='<span></span>';
+ for(let d=1;d<=dim;d++){const ds=`${y}-${pad(m+1)}-${pad(d)}`,ts=[...new Set(D.items.filter(i=>i.date==ds).map(i=>i.type))];c+=`<button class="day ${ds==today()?'td':''} ${ds==sel?'sel':''}" onclick="cal.sel='${ds}';render()" aria-label="${ds}">${d}<span class="dots">${ts.map(t=>`<i class="${t}"></i>`).join('')}</span></button>`}
+ return`<h1>Calendar</h1><div class="card"><div class="rowh"><button class="ghost" onclick="calGo(-1)" aria-label="Previous month">‹</button><b>${new Date(y,m,1).toLocaleDateString(undefined,{month:'long',year:'numeric'})}</b><button class="ghost" onclick="calGo(1)" aria-label="Next month">›</button></div><div class="cg" style="margin-top:10px">${['S','M','T','W','T','F','S'].map(x=>`<small>${x}</small>`).join('')}${c}</div><p class="lg"><small><i class="study"></i> Study <i class="activity"></i> Activity <i class="task"></i> Task <i class="exam"></i> Exam</small></p></div>
+ <div class="card" style="margin-top:14px"><h2>${new Date(sel+'T00:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</h2>${day.map(i=>i.type=='exam'?`<div class="row"><div class="rb" onclick="openForm('exam',${i.id})"><b>${esc(i.title)}</b><small>Exam</small></div></div>`:row(i)).join('')||'<p class="mut">Nothing scheduled.</p>'}<div class="btns"><button class="ghost" onclick="openForm('study',0,{date:cal.sel})">Add study</button><button class="ghost" onclick="openForm('activity',0,{date:cal.sel})">Add activity</button><button class="ghost" onclick="openForm('task',0,{date:cal.sel})">Add task</button></div></div>`};
+function calGo(n){cal.m+=n;if(cal.m<0){cal.m=11;cal.y--}if(cal.m>11){cal.m=0;cal.y++}render()}
+V.tasks=()=>{const f=flt.task,l=items('task',i=>f=='all'||f=='pending'&&!i.done||f=='done'&&i.done||f=='over'&&isOver(i));
+ return`<h1>Tasks and assignments</h1><div class="chips">${chips([['all','All'],['pending','Pending'],['done','Completed'],['over','Overdue']],'task')}</div><div class="btns"><button class="btn" onclick="openForm('task')">Add assignment</button></div><div class="card">${l.map(row).join('')||empty('No tasks in this view.','Add an assignment',"openForm('task')")}</div>`};
+V.prof=()=>{const t=today(),wk=[...Array(7)].map((_,k)=>{const d=addDays(t,k-6);return[d,studied(d)]}),mx=Math.max(60,...wk.map(x=>x[1])),tot=wk.reduce((a,x)=>a+x[1],0),tk=D.items.filter(i=>i.type=='task'),tp=tk.length?Math.round(tk.filter(i=>i.done).length/tk.length*100):0,subj={},s=D.set;
+ D.items.filter(i=>i.type=='study').forEach(i=>{const n=i.subject||'General';(subj[n]??={d:0,n:0}).n++;if(i.done)subj[n].d++});
+ return`<h1>Profile</h1><div class="grid"><section class="card"><div class="ov"><div class="av">${esc(U.name[0].toUpperCase())}</div><div><b>${esc(U.name)}</b><br><small>${esc(U.email)}</small><br><small>${esc(U.course||'')}</small></div></div>
+<form onsubmit="saveProf(event)" novalidate><label>Name<input name="nm" value="${esc(U.name)}" maxlength="60"></label><label>Course or program<input name="course" value="${esc(U.course)}" maxlength="60"></label><label>Daily study goal (hours)<input name="goal" type="number" step="0.5" value="${s.goal}"></label><label>Remind me this many minutes before a session<input name="remind" type="number" value="${s.remind}"></label><label>Focus minutes<input name="fcs" type="number" value="${s.focus}"></label><label>Break minutes<input name="brk" type="number" value="${s.brk}"></label><label class="tp"><input type="checkbox" name="notify" ${s.notify?'checked':''}> Show device notifications</label><p class="err" id="perr" role="alert"></p><div class="btns"><button class="btn">Save settings</button><button type="button" class="ghost" onclick="logout()">Log out</button></div></form></section>
+<section class="card"><h2>This week</h2><p style="margin:0">${(tot/60).toFixed(1)} study hours, ${(tot/7/60).toFixed(1)} per day on average</p><div class="bars" role="img" aria-label="Study minutes per day for the last 7 days">${wk.map(([d,v])=>`<div title="${v} min"><small>${v}m</small><i style="height:${v/mx*100}%"></i><small>${new Date(d+'T00:00').toLocaleDateString(undefined,{weekday:'short'})}</small></div>`).join('')}</div>
+<h2 style="margin-top:16px">Task completion: ${tp}%</h2><div class="bar"><i style="width:${tp}%"></i></div>
+<h2 style="margin-top:16px">Progress by subject</h2>${Object.entries(subj).map(([n,v])=>`<small>${esc(n)}: ${v.d} of ${v.n} sessions</small><div class="bar"><i style="width:${v.d/v.n*100}%"></i></div>`).join('')||'<p class="mut">Complete study sessions to see subject progress.</p>'}</section></div>`};
+function saveProf(e){e.preventDefault();const f=e.target.elements,err=$('#perr'),n=f.nm.value.trim(),g=+f.goal.value,r=+f.remind.value,fo=+f.fcs.value,b=+f.brk.value;
+ if(!n)return err.textContent='Enter your name.';if(!(g>=.5&&g<=12))return err.textContent='Set a daily goal between 0.5 and 12 hours.';
+ if(!(r>=0&&r<=120&&fo>=5&&fo<=90&&b>=1&&b<=30))return err.textContent='Reminder: 0 to 120. Focus: 5 to 90. Break: 1 to 30.';
+ U.name=n;U.course=f.course.value.trim();const us=users();us[us.findIndex(u=>u.email==U.email)]=U;ls.set('ssp_users',us);Object.assign(D.set,{goal:g,remind:r,focus:fo,brk:b,notify:f.notify.checked});
+ try{if(D.set.notify&&window.Notification&&Notification.permission=='default')Notification.requestPermission()}catch{}
+ rst();save();toast('Settings saved');render()}
+
+/* ---------- Items: add, edit, delete ---------- */
+const FLD={study:'title subject date time dur prio rep notes',activity:'title cat date time dur rep',task:'title subject date prio notes',exam:'title subject date'},LB={study:'Topic',activity:'Activity',task:'Assignment',exam:'Exam name'};
+function openForm(ty,id,pre={}){const it=id?D.items.find(x=>x.id==id):{type:ty,date:today(),time:'18:00',dur:60,prio:'Medium',cat:'Study',...pre},has=k=>FLD[ty].split(' ').includes(k),inp=(k,l,a='')=>`<label>${l}<input name="${k}" value="${esc(it[k])}" ${a}></label>`,sel=(k,l,o,v)=>`<label>${l}<select name="${k}">${o.map(x=>`<option value="${x[0]}" ${x[0]==v?'selected':''}>${x[1]}</option>`).join('')}</select></label>`;
+ dlg(`<h2>${id?'Edit':'Add'} ${NM[ty]}</h2><form onsubmit="saveItem(event,'${ty}',${id||0})" novalidate>${inp('title',LB[ty],'maxlength="80"')}${has('subject')?inp('subject','Subject','maxlength="40"'):''}${has('cat')?sel('cat','Category',CATS.map(c=>[c,c]),it.cat):''}${inp('date',ty=='task'?'Due date':ty=='exam'?'Exam date':'Date','type="date"')}${has('time')?inp('time','Start time','type="time"'):''}${has('dur')?inp('dur','Duration (minutes)','type="number"'):''}${has('prio')?sel('prio','Priority',['High','Medium','Low'].map(x=>[x,x]),it.prio):''}${has('rep')&&!id?sel('rep','Repeat',[['none','Does not repeat'],['d7','Daily for 7 days'],['w4','Weekly for 4 weeks'],['m3','Monthly for 3 months']],'none'):''}${has('notes')?`<label>Notes<textarea name="notes" rows="2" maxlength="300">${esc(it.notes)}</textarea></label>`:''}<p class="err" id="err" role="alert"></p><div class="btns"><button class="btn">Save</button><button type="button" class="ghost" onclick="dlg()">Cancel</button></div></form>`)}
+function saveItem(e,ty,id){e.preventDefault();const v=Object.fromEntries(new FormData(e.target)),err=$('#err');v.title=v.title.trim();
+ if(!v.title)return err.textContent='Enter a name.';if(!v.date)return err.textContent='Choose a date.';if('time'in v&&!v.time)return err.textContent='Choose a start time.';
+ if('dur'in v){v.dur=+v.dur;if(!(v.dur>=5&&v.dur<=600))return err.textContent='Duration must be 5 to 600 minutes.'}
+ const rep=v.rep;delete v.rep;
+ if(id)Object.assign(D.items.find(i=>i.id==id),v);
+ else{const[step,n]={d7:[1,7],w4:[7,4],m3:[0,3]}[rep]||[1,1];for(let k=0;k<n;k++){let d=v.date;if(k)if(step)d=addDays(v.date,k*step);else{const x=new Date(v.date+'T00:00');x.setMonth(x.getMonth()+k);d=ymd(x)}D.items.push({id:++uid,type:ty,done:false,...v,date:d,...(ty=='exam'?{topics:[]}:{})})}}
+ save();dlg();render();toast('Saved')}
+function tog(id){const i=D.items.find(x=>x.id==id);i.done=!i.done;save();render();if(i.done)toast('Marked as done')}
+function del(id){const k=D.items.findIndex(i=>i.id==id),it=D.items[k];D.items.splice(k,1);save();render();toast(`Deleted “${it.title}”`,['Undo',()=>{D.items.splice(k,0,it);save();render()}])}
+function tTopic(id,j){const t=D.items.find(i=>i.id==id).topics[j];t.d=!t.d;save();render()}
+function addTopic(e,id){e.preventDefault();const t=e.target.t.value.trim();if(!t)return;D.items.find(i=>i.id==id).topics.push({t,d:false});save();render()}
+
+/* ---------- Smart scheduling ---------- */
+function openPlan(){const ex=items('exam',e=>e.date>today());if(!ex.length)return toast('Add an upcoming exam first, then list its syllabus topics.');
+ dlg(`<h2>Auto-plan study sessions</h2><form onsubmit="runPlan(event)"><label>Exam<select name="ex">${ex.map(e=>`<option value="${e.id}">${esc(e.title)}</option>`).join('')}</select></label><label>Daily start time<input type="time" name="time" value="18:00"></label><label>Session length (minutes)<input type="number" name="dur" value="45"></label><p class="err" id="err" role="alert"></p><div class="btns"><button class="btn">Create schedule</button><button type="button" class="ghost" onclick="dlg()">Cancel</button></div></form>`)}
+function runPlan(e){e.preventDefault();const f=e.target.elements,ex=D.items.find(i=>i.id==f.ex.value),dur=+f.dur.value,err=$('#err'),t=today(),n0=new Date(),rem=(ex.topics||[]).filter(x=>!x.d);
+ if(!f.time.value||!(dur>=10&&dur<=240))return err.textContent='Enter a start time and a length of 10 to 240 minutes.';
+ if(!rem.length)return err.textContent='This exam has no remaining topics. Add topics to the exam first.';
+ const first=tm(f.time.value)>n0.getHours()*60+n0.getMinutes()?t:addDays(t,1),n=diff(first,addDays(ex.date,-1))+1;
+ if(n<1)return err.textContent='The exam is too close to schedule new sessions.';
+ const per={};rem.forEach((x,k)=>{const d=addDays(first,Math.floor(k*n/rem.length));let s=tm(f.time.value)+(per[d]=(per[d]??-1)+1)*(dur+10);
+  while(D.items.some(i=>i.date==d&&i.time&&(i.type=='study'||i.type=='activity')&&tm(i.time)<s+dur&&s<tm(i.time)+i.dur))s+=30;
+  D.items.push({id:++uid,type:'study',title:x.t,subject:ex.subject||ex.title,date:d,time:hm(s),dur,prio:diff(d,ex.date)<=3?'High':'Medium',done:false,notes:'Auto-planned for '+ex.title})});
+ save();dlg();flt.plan='study';flt.range='all';render();toast(`Added ${rem.length} study sessions before ${ex.title}.`)}
+
+/* ---------- Reminders ---------- */
+function startup(){const t=today(),a=[],n=D.items.filter(i=>(i.type=='study'||i.type=='activity')&&i.date==t&&!i.done).length;if(n)a.push(`${n} item${n>1?'s':''} on today’s schedule.`);
+ D.items.filter(i=>i.type=='task'&&!i.done).forEach(i=>{const d=diff(t,i.date);if(d<0)a.push(`Overdue: ${i.title}`);else if(d<=1)a.push(`Due ${d?'tomorrow':'today'}: ${i.title}`)});
+ D.items.filter(i=>i.type=='exam').forEach(i=>{const d=diff(t,i.date);if(d>=0&&d<=3)a.push(`Exam ${d?'in '+d+' days':'today'}: ${i.title}`)});a.slice(0,4).forEach(notify)}
+function remind(){if(!U)return;const n=new Date(),t=today(),c=n.getHours()*60+n.getMinutes();
+ D.items.forEach(i=>{if(i.done||i.date!=t||!i.time||!(i.type=='study'||i.type=='activity'))return;const m=tm(i.time)-c,k=i.id+t;
+  if(m>=0&&m<=D.set.remind&&!seen.has(k)){seen.add(k);notify(i.type=='study'?`Study session in ${m} min: ${i.title}`:`${i.cat=='Break'?'Break time':i.title} in ${m} min`)}})}
+
+authForm('login');setInterval(remind,30000);
+{const s=ls.get('ssp_s',null);if(s&&users().some(u=>u.email==s))start(s)}
+</script>
+</body>
+</html>
